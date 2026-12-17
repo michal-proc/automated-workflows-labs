@@ -32,10 +32,10 @@
       ]
     ]
   },
-  "slc_dir": "../../data/katowice/slc",
+  "slc_dir": "../../data",
   "snap": {
     "gpt": "C:/Program Files/esa-snap/bin/gpt.exe",
-    "snaphu": "C:/Users/USER/.snap/auxdata/snaphu-v2.0.4_win64/bin/snaphu.exe",
+    "snaphu": "C:/Users/micha/.snap/auxdata/snaphu-v2.0.4_win64/bin/snaphu.exe",
     "dem": "SRTM 1Sec HGT",
     "coh_range": 10,
     "coh_azimuth": 3,

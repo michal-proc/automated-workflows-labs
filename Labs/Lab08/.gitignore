@@ -27,6 +27,7 @@ _netrc
 Thumbs.db
 
 /data/katowice/
+/data/S1B_IW_SLC*.zip
 /eo_processing/data/katowice
 /VALIDATION.md
 /README.md
