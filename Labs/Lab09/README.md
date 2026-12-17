@@ -31,6 +31,8 @@ eo_lab09 doctor
 
 Find the Python, Rasterio and GDAL versions in the two `doctor` outputs. The container starts in its own working directory and sees your files under `/project`. Each invocation starts a fresh container. The files it writes under `/project` are still on your host after it exits.
 
+**Environment check.** Native Python 3.12.3 and Docker Python 3.12.16 both used Rasterio 1.5.2 and GDAL 3.12.2.
+
 ## 1. Produce a native result
 
 Open `Krakow/config/native.json`. Find the item ID, AOI, MNDWI threshold and database. Then create the catalogue, verify the input bundle, freeze the batch and run it.
@@ -45,6 +47,8 @@ python -m eo_processing report --manifest "$lab09_project/native/batch.json" --o
 ```
 
 Open `Krakow/native/report/index.html` in a browser. Find the producing attempt, the usable pixel fraction and the candidate water area. A water classification is only defined where an index observation passed the validity mask.
+
+**Native result.** Attempt `attempt-1b8cdf2a015d484b8c417ad263373801` covered all 11,926 AOI pixels. Of these, 11,830 (99.2%) were usable, with 0.2344 km² of candidate water in 4.7320 km² observed.
 
 ## 2. Repeat independently in the container
 
@@ -63,6 +67,8 @@ cat comparison.json
 
 Open the container report from the host. The comparison requires distinct attempts, the same grid and science settings, exact validity and water masks, the same QC outcome, and an absolute index tolerance of 0.000001 on shared valid pixels. Save the comparison output. If there is a discrepancy, locate the first mismatched layer or setting before proceeding. Independent GeoTIFFs carry different attempt tags, so compare pixels for numerical equivalence. Use whole file checksums to verify that a particular output survived a move.
 
+**Container result.** Attempt `attempt-4518b19ff6054e2395889f0c3bfc452b` also identified 586 water pixels (0.2344 km²). Both runs passed QC with identical MNDWI values and masks ([comparison](comparison.json)).
+
 ## 3. Move the project
 
 Copy the project to a name containing a space. Temporarily rename the original so a program that still points there will fail. Run these commands after both reports finish and any SQLite viewers are closed. Choose fresh folder names if you already have copies with these names.
@@ -77,6 +83,8 @@ python -m eo_processing report --manifest "$lab09_moved/container/batch.json" --
 ```
 
 Open the copied `container/report/index.html` before looking at the regenerated report. Follow one raster link and the log link. Check that status names the same container attempt you recorded in step 2. Look at the runtime block in the moved manifest. Identify the root and work out where its catalogue reference leads.
+
+**Move check.** The regenerated report retained `attempt-4518b19ff6054e2395889f0c3bfc452b`. The manifest resolves `..` to `Krakow moved/` and opens `container.sqlite` there. Integrity checks passed and the raster and log links worked.
 
 ## 4. Continue from the moved copy
 
@@ -99,6 +107,13 @@ JOIN processing_requests AS r USING (request_id)
 LEFT JOIN latest_scientific_qc AS q USING (attempt_id)
 ORDER BY a.started_at;
 ```
+
+| Native attempt | Threshold | Status | QC |
+|---|---:|---|---|
+| `attempt-1b8cdf2a015d484b8c417ad263373801` | 0.00 | succeeded | accepted |
+| `attempt-5070eac9e9f04ffcb8671aa67ba29293` | 0.15 | succeeded | accepted |
+
+Raising the threshold reduced candidate water from 586 pixels (0.2344 km²) to 463 (0.1852 km²). The threshold only changes classification, so the MNDWI values and all 11,830 usable pixels stayed the same.
 
 ## Make your group project transferable
 

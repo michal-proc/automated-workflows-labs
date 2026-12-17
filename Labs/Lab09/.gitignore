@@ -1,0 +1,6 @@
+/.venv/
+/Krakow moved/
+/Krakow/native/
+/Krakow/container/
+/Krakow/*.sqlite*
+/Krakow/*.lab05.lock
